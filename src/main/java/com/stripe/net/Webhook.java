@@ -401,12 +401,24 @@ public final class Webhook {
      * @return the timestamp contained in the header.
      */
     private static long getTimestamp(String sigHeader) {
+      if (sigHeader == null) {
+        return -1;
+      }
+
       String[] items = sigHeader.split(",", -1);
 
       for (String item : items) {
         String[] itemParts = item.split("=", 2);
+        if (itemParts.length != 2) {
+          continue;
+        }
+
         if (itemParts[0].equals("t")) {
-          return Long.parseLong(itemParts[1]);
+          try {
+            return Long.parseLong(itemParts[1]);
+          } catch (NumberFormatException e) {
+            return -1;
+          }
         }
       }
 
@@ -422,11 +434,15 @@ public final class Webhook {
      */
     private static List<String> getSignatures(String sigHeader, String scheme) {
       List<String> signatures = new ArrayList<String>();
+      if (sigHeader == null) {
+        return signatures;
+      }
+
       String[] items = sigHeader.split(",", -1);
 
       for (String item : items) {
         String[] itemParts = item.split("=", 2);
-        if (itemParts[0].equals(scheme)) {
+        if (itemParts.length == 2 && itemParts[0].equals(scheme) && !itemParts[1].isEmpty()) {
           signatures.add(itemParts[1]);
         }
       }

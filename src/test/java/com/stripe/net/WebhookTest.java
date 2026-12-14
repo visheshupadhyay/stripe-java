@@ -158,6 +158,27 @@ public class WebhookTest extends BaseStripeTest {
   }
 
   @Test
+  public void testAbsentHeaderIsReportedAsSignatureVerificationFailure() {
+    assertMalformedHeaderFailsVerification(null);
+  }
+
+  @Test
+  public void testNonNumericTimestampIsReportedAsSignatureVerificationFailure() {
+    assertMalformedHeaderFailsVerification("t=not-a-number,v1=abc");
+  }
+
+  @Test
+  public void testMissingSignatureValueIsReportedAsSignatureVerificationFailure() {
+    assertMalformedHeaderFailsVerification("t=1,v1");
+  }
+
+  private void assertMalformedHeaderFailsVerification(String sigHeader) {
+    assertThrows(
+        SignatureVerificationException.class,
+        () -> Webhook.Signature.verifyHeader(payload, sigHeader, secret, 0, null));
+  }
+
+  @Test
   public void testNoSignaturesWithExpectedScheme()
       throws SignatureVerificationException, NoSuchAlgorithmException, InvalidKeyException {
     final Map<String, Object> options = new HashMap<>();
